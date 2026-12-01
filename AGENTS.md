@@ -55,7 +55,7 @@ scripts\generate-bundle.bat
 
 - 页面：8（critical=0）
 - 按 type：explanation=2, how-to=3, reference=3
-- 词表版本：2.9.1（规范 2.1.5）
+- 词表版本：2.9.1（规范 3.0.0）
 
 ## 边界
 

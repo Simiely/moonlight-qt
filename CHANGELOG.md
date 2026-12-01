@@ -2,6 +2,14 @@
 
 本 fork 基于 `moonlight-stream/moonlight-qt`。上游变更见上游仓库；此处只记录本 fork 的改造。
 
+## 文档更新 — 2026-12-01
+
+### 变更
+
+- 模板升级：repo-kit `2.9.1 → 2.10.0`，规范 `2.1.5 → 3.0.0`（profile 仍为 monorepo）；坑内容模型 v2，全部为可选字段，存量页不受影响。
+- 重生成 `docs/_generated/pitfalls.md`；`AGENTS.md` 与 `DEVELOPMENT.md` 的规范版本号同步。
+- 三项检查通过：`REPO CHECK PASS`（8 页，ERROR=0 / WARN=0）、`GENERATE CHECK PASS`、`KIT LOCK PASS`。
+
 ## v1.4.0 — 2026-11-30
 
 ### 新增

@@ -9,7 +9,7 @@
 - 默认简体中文（不依赖 `LANG` / `QLocale` 检测）
 - 串流中显示可缩放、可拖动（位置持久化）的连接质量横条
 - `Ctrl+Alt+Shift+H` 唤出快捷键帮助窗
-- 文档与机器校验按 knowledge-base 单项目规范 v2.1.5 维护
+- 文档与机器校验按 knowledge-base 单项目规范 v3.0.0 维护
 
 功能说明见 [改造说明](docs/改造说明.md)，构建细节见 [构建](docs/构建.md)，版本历史见 [CHANGELOG](CHANGELOG.md)。
 

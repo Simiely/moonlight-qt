@@ -23,14 +23,22 @@ related: []
 
 ## 已解决（2）
 
-| 严重度 | 坑 | 症状 | 适用 |
+| 严重度 | 坑 | 症状 | scope |
 |---|---|---|---|
-| high | [解码线程数据无法刷新 QML 悬浮窗](../问题记录/跨线程QML数据桥接.md) | 串流中连接质量横条的延迟、码率、帧率一直是初始值；C++ 侧日志显示每秒都在推数据，QML 绑定却从不更新。 | `docs.modification` |
-| medium | [本机无工具链时用 GitHub Actions 云端编译](../问题记录/GitHubActions云端编译.md) | 本地没有 Qt / MSVC / 7-Zip，无法出包；git push 报 schannel 或 502，Actions 页面看不到成功的构建。 | `docs.modification` |
+| high | [解码线程数据无法刷新 QML 悬浮窗](../问题记录/跨线程QML数据桥接.md) | 串流中连接质量横条的延迟、码率、帧率一直是初始值；C++ 侧日志显示每秒都在推数据，QML 绑定却从不更新。 | `general` |
+| medium | [本机无工具链时用 GitHub Actions 云端编译](../问题记录/GitHubActions云端编译.md) | 本地没有 Qt / MSVC / 7-Zip，无法出包；git push 报 schannel 或 502，Actions 页面看不到成功的构建。 | `general` |
 
 ## 按适用范围
 
 ### `docs.modification`
+
+- [解码线程数据无法刷新 QML 悬浮窗](../问题记录/跨线程QML数据桥接.md)（high）
+- [本机无工具链时用 GitHub Actions 云端编译](../问题记录/GitHubActions云端编译.md)（medium）
+
+
+## 按 scope
+
+### `general`（2）
 
 - [解码线程数据无法刷新 QML 悬浮窗](../问题记录/跨线程QML数据桥接.md)（high）
 - [本机无工具链时用 GitHub Actions 云端编译](../问题记录/GitHubActions云端编译.md)（medium）
