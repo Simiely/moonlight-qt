@@ -2,7 +2,7 @@
 
 基于 [moonlight-stream/moonlight-qt](https://github.com/moonlight-stream/moonlight-qt) 的个人分支：面向 NVIDIA GameStream / [Sunshine](https://github.com/LizardByte/Sunshine) 主机的 PC 串流客户端，默认简体中文，并加了两个串流中常用的小工具。
 
-- **连接质量横条**：贴在串流画面顶部，实时显示延迟、丢包、码率、帧率，可缩放、可调透明度
+- **连接质量横条**：贴在串流画面上，实时显示分辨率、编码（HEVC/H.264/AV1）、码率、帧率、延迟、丢包率、解码耗时；双击切换详情/简约，可拖动、可缩放、可调透明度，位置自动记住
 - **快捷键帮助窗**：串流中按 `Ctrl+Alt+Shift+H` 随时查看全部快捷键
 - **默认中文**：首次启动即中文界面，不受系统 `LANG` 影响
 

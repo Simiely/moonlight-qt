@@ -44,6 +44,14 @@
 #define SER_DETECTNETBLOCKING "detectnetblocking"
 #define SER_SHOWPERFOVERLAY "showperfoverlay"
 #define SER_SHOWCONNQUALITY "showconnquality"
+#define SER_QUALITYBARSIMPLE "qualitybarsimple"
+#define SER_QUALITYBARPX "qualitybarposx"
+#define SER_QUALITYBARPY "qualitybarposy"
+#define SER_HELPPOSX "helpposx"
+#define SER_HELPPOSY "helpposy"
+
+// 悬浮窗未拖动过时的哨兵值（QML 侧有同名常量 OVERLAY_POS_UNSET）
+#define OVERLAY_POS_UNSET (-100000)
 #define SER_SWAPMOUSEBUTTONS "swapmousebuttons"
 #define SER_MUTEONFOCUSLOSS "muteonfocusloss"
 #define SER_BACKGROUNDGAMEPAD "backgroundgamepad"
@@ -147,6 +155,13 @@ void StreamingPreferences::reload()
     showPerformanceOverlay = settings.value(SER_SHOWPERFOVERLAY, false).toBool();
     // 本 fork 默认开启连接质量横条
     showConnectionQualityWindow = settings.value(SER_SHOWCONNQUALITY, true).toBool();
+    // 横条默认显示详情（两行七项）；双击可切到简约
+    qualityBarSimple = settings.value(SER_QUALITYBARSIMPLE, false).toBool();
+    // 悬浮窗拖动位置：-100000 表示未设置过，沿用默认位置
+    qualityBarPosX = settings.value(SER_QUALITYBARPX, OVERLAY_POS_UNSET).toInt();
+    qualityBarPosY = settings.value(SER_QUALITYBARPY, OVERLAY_POS_UNSET).toInt();
+    shortcutHelpPosX = settings.value(SER_HELPPOSX, OVERLAY_POS_UNSET).toInt();
+    shortcutHelpPosY = settings.value(SER_HELPPOSY, OVERLAY_POS_UNSET).toInt();
     packetSize = settings.value(SER_PACKETSIZE, 0).toInt();
     swapMouseButtons = settings.value(SER_SWAPMOUSEBUTTONS, false).toBool();
     muteOnFocusLoss = settings.value(SER_MUTEONFOCUSLOSS, false).toBool();
@@ -350,6 +365,11 @@ void StreamingPreferences::save()
     settings.setValue(SER_DETECTNETBLOCKING, detectNetworkBlocking);
     settings.setValue(SER_SHOWPERFOVERLAY, showPerformanceOverlay);
     settings.setValue(SER_SHOWCONNQUALITY, showConnectionQualityWindow);
+    settings.setValue(SER_QUALITYBARSIMPLE, qualityBarSimple);
+    settings.setValue(SER_QUALITYBARPX, qualityBarPosX);
+    settings.setValue(SER_QUALITYBARPY, qualityBarPosY);
+    settings.setValue(SER_HELPPOSX, shortcutHelpPosX);
+    settings.setValue(SER_HELPPOSY, shortcutHelpPosY);
     settings.setValue(SER_AUDIOCFG, static_cast<int>(audioConfig));
     settings.setValue(SER_HDR, enableHdr);
     settings.setValue(SER_YUV444, enableYUV444);

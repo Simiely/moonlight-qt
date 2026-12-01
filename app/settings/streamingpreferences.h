@@ -141,6 +141,13 @@ public:
     Q_PROPERTY(bool detectNetworkBlocking MEMBER detectNetworkBlocking NOTIFY detectNetworkBlockingChanged)
     Q_PROPERTY(bool showPerformanceOverlay MEMBER showPerformanceOverlay NOTIFY showPerformanceOverlayChanged)
     Q_PROPERTY(bool showConnectionQualityWindow MEMBER showConnectionQualityWindow NOTIFY showConnectionQualityWindowChanged)
+    // 横条显示模式：true = 简约（单行四项），false = 详情（两行七项）
+    Q_PROPERTY(bool qualityBarSimple MEMBER qualityBarSimple NOTIFY qualityBarSimpleChanged)
+    // 悬浮窗上次拖动的位置（相对串流画面左上角的偏移；-100000 表示从未拖动过，用默认位置）
+    Q_PROPERTY(int qualityBarPosX MEMBER qualityBarPosX NOTIFY qualityBarPosChanged)
+    Q_PROPERTY(int qualityBarPosY MEMBER qualityBarPosY NOTIFY qualityBarPosChanged)
+    Q_PROPERTY(int shortcutHelpPosX MEMBER shortcutHelpPosX NOTIFY shortcutHelpPosChanged)
+    Q_PROPERTY(int shortcutHelpPosY MEMBER shortcutHelpPosY NOTIFY shortcutHelpPosChanged)
     Q_PROPERTY(AudioConfig audioConfig MEMBER audioConfig NOTIFY audioConfigChanged)
     Q_PROPERTY(VideoCodecConfig videoCodecConfig MEMBER videoCodecConfig NOTIFY videoCodecConfigChanged)
     Q_PROPERTY(bool enableHdr MEMBER enableHdr NOTIFY enableHdrChanged)
@@ -184,6 +191,11 @@ public:
     bool detectNetworkBlocking;
     bool showPerformanceOverlay;
     bool showConnectionQualityWindow;
+    bool qualityBarSimple;
+    int qualityBarPosX;
+    int qualityBarPosY;
+    int shortcutHelpPosX;
+    int shortcutHelpPosY;
     bool swapMouseButtons;
     bool muteOnFocusLoss;
     bool backgroundGamepad;
@@ -232,6 +244,9 @@ signals:
     void detectNetworkBlockingChanged();
     void showPerformanceOverlayChanged();
     void showConnectionQualityWindowChanged();
+    void qualityBarSimpleChanged();
+    void qualityBarPosChanged();
+    void shortcutHelpPosChanged();
     void mouseButtonsChanged();
     void muteOnFocusLossChanged();
     void backgroundGamepadChanged();

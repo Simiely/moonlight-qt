@@ -171,6 +171,9 @@ private:
 
     void updateOptimalWindowDisplayMode();
 
+    // 把串流窗口的桌面矩形与可见状态同步给悬浮窗（切全屏、拖动、最小化、还原时调用）
+    void updateOverlayGeometry();
+
     enum class DecoderAvailability {
         None,
         Software,

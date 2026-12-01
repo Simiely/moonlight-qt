@@ -4,6 +4,7 @@ import QtQuick.Window 2.2
 
 import ShortcutOverlay 1.0
 import ConnectionQuality 1.0
+import StreamingPreferences 1.0
 
 /*
  * 串流中按 Ctrl+Alt+Shift+H 唤出的快捷键帮助悬浮窗。
@@ -16,37 +17,67 @@ Window {
     // WindowDoesNotAcceptFocus：不抢键盘焦点，避免串流中点击/拖动后游戏按键失灵
     flags: Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool | Qt.WindowDoesNotAcceptFocus
     color: "transparent"
+    // 与 StreamingPreferences 里 OVERLAY_POS_UNSET 保持一致
+    readonly property int posUnset: -100000
+
+    readonly property real screenAvailWidth: ConnectionQuality.streamWidth > 0
+                                             ? ConnectionQuality.streamWidth
+                                             : Screen.desktopAvailableWidth
+    readonly property real screenAvailHeight: ConnectionQuality.streamHeight > 0
+                                              ? ConnectionQuality.streamHeight
+                                              : Screen.desktopAvailableHeight
+
     // 尺寸跟随串流画面（留 16px），非串流时回退到当前屏幕
     width: {
-        var avail = ConnectionQuality.streamWidth > 0
-                    ? ConnectionQuality.streamWidth
-                    : Screen.desktopAvailableWidth
+        var avail = screenAvailWidth
         return avail > 16 ? Math.min(460, avail - 16) : 460
     }
+    // 高度贴合内容：原来固定 640，实际内容约 490，底部一大块空面板白白挡住画面
     height: {
-        var avail = ConnectionQuality.streamHeight > 0
-                    ? ConnectionQuality.streamHeight
-                    : Screen.desktopAvailableHeight
-        return avail > 16 ? Math.min(640, avail - 16) : 640
+        var avail = screenAvailHeight
+        var want = titleBar.height + contentColumn.implicitHeight + 20
+        return avail > 16 ? Math.min(want, avail - 16) : want
     }
 
-    // 居中于串流画面（全局坐标，跟随串流窗口所在显示器）
-    x: {
-        var baseX = ConnectionQuality.streamX
-        var avail = ConnectionQuality.streamWidth > 0
-                    ? ConnectionQuality.streamWidth
-                    : Screen.desktopAvailableWidth
-        return baseX + Math.max(0, (avail - width) / 2)
-    }
-    y: {
-        var baseY = ConnectionQuality.streamY
-        var avail = ConnectionQuality.streamHeight > 0
-                    ? ConnectionQuality.streamHeight
-                    : Screen.desktopAvailableHeight
-        return baseY + Math.max(0, (avail - height) / 2)
-    }
+    // 上次拖动的偏移（相对串流画面左上角）；未拖动过时居中显示
+    property real helpOffsetX: StreamingPreferences.shortcutHelpPosX
+    property real helpOffsetY: StreamingPreferences.shortcutHelpPosY
+    readonly property bool hasCustomPos: helpOffsetX > posUnset && helpOffsetY > posUnset
+
+    readonly property real maxOffsetX: Math.max(0, screenAvailWidth - width)
+    readonly property real maxOffsetY: Math.max(0, screenAvailHeight - height)
+
+    // 位置：居中于串流画面（全局坐标，跟随串流窗口所在显示器），拖动后按记录的偏移摆放
+    x: ConnectionQuality.streamX + (hasCustomPos
+                                    ? Math.max(0, Math.min(helpOffsetX, maxOffsetX))
+                                    : Math.max(0, (screenAvailWidth - width) / 2))
+    y: ConnectionQuality.streamY + (hasCustomPos
+                                    ? Math.max(0, Math.min(helpOffsetY, maxOffsetY))
+                                    : Math.max(0, (screenAvailHeight - height) / 2))
 
     visible: ConnectionQuality.active && ShortcutOverlay.visible
+
+    function moveToOffset(offsetX, offsetY) {
+        helpOffsetX = Math.max(0, Math.min(offsetX, maxOffsetX))
+        helpOffsetY = Math.max(0, Math.min(offsetY, maxOffsetY))
+    }
+
+    function commitPosition() {
+        if (!hasCustomPos) {
+            return
+        }
+        StreamingPreferences.shortcutHelpPosX = Math.round(helpOffsetX)
+        StreamingPreferences.shortcutHelpPosY = Math.round(helpOffsetY)
+        StreamingPreferences.save()
+    }
+
+    function resetPosition() {
+        helpOffsetX = posUnset
+        helpOffsetY = posUnset
+        StreamingPreferences.shortcutHelpPosX = posUnset
+        StreamingPreferences.shortcutHelpPosY = posUnset
+        StreamingPreferences.save()
+    }
 
     Rectangle {
         anchors.fill: parent
@@ -91,10 +122,43 @@ Window {
             font.pixelSize: 12
         }
 
-        // 位置固定居中，不再提供拖动（串流中鼠标锁定，拖动本就无法操作）
+        // 按住标题栏拖动；位置在松手后写入偏好，下次打开沿用。双击标题栏恢复居中
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.LeftButton
+            cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+
+            property point pressGlobal
+            property real startOffsetX: 0
+            property real startOffsetY: 0
+
+            onPressed: {
+                pressGlobal = mapToGlobal(mouse.x, mouse.y)
+                startOffsetX = helpWindow.hasCustomPos
+                               ? helpWindow.helpOffsetX
+                               : helpWindow.x - ConnectionQuality.streamX
+                startOffsetY = helpWindow.hasCustomPos
+                               ? helpWindow.helpOffsetY
+                               : helpWindow.y - ConnectionQuality.streamY
+            }
+
+            onPositionChanged: {
+                if (!pressed) {
+                    return
+                }
+                var global = mapToGlobal(mouse.x, mouse.y)
+                helpWindow.moveToOffset(startOffsetX + (global.x - pressGlobal.x),
+                                        startOffsetY + (global.y - pressGlobal.y))
+            }
+
+            onReleased: helpWindow.commitPosition()
+
+            onDoubleClicked: helpWindow.resetPosition()
+        }
     }
 
     Column {
+        id: contentColumn
         anchors.top: titleBar.bottom
         anchors.topMargin: 10
         anchors.left: parent.left
@@ -205,7 +269,25 @@ Window {
             anchors.left: parent.left
             anchors.leftMargin: 16
             anchors.topMargin: 6
-            text: qsTr("再次按 Ctrl+Alt+Shift+H 关闭")
+            text: qsTr("拖动标题栏可移动，位置会自动记住")
+            color: "#90a4ae"
+            font.pixelSize: 11
+            font.italic: true
+        }
+
+        Label {
+            anchors.left: parent.left
+            anchors.leftMargin: 16
+            text: qsTr("横条：拖动移动，双击切换详情 / 简约")
+            color: "#90a4ae"
+            font.pixelSize: 11
+            font.italic: true
+        }
+
+        Label {
+            anchors.left: parent.left
+            anchors.leftMargin: 16
+            text: qsTr("再次按 Ctrl+Alt+Shift+H 关闭 · 拖动前先按 Ctrl+Alt+Shift+Z 释放鼠标")
             color: "#90a4ae"
             font.pixelSize: 11
             font.italic: true

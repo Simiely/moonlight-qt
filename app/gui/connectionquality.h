@@ -49,6 +49,9 @@ class ConnectionQuality : public QObject
     // 串流中临时显隐（B 键切换，不改持久设置；会话结束时复位）
     Q_PROPERTY(bool barEnabled MEMBER m_BarEnabled NOTIFY barEnabledChanged)
 
+    // 串流窗口是否可见（最小化 / 隐藏时为 false）：避免横条孤零零浮在桌面上
+    Q_PROPERTY(bool streamVisible MEMBER m_StreamVisible NOTIFY streamVisibleChanged)
+
     // 横条背景透明度（0.15~1.0，- / = 键调节）
     Q_PROPERTY(double barOpacity MEMBER m_BarOpacity NOTIFY barOpacityChanged)
 
@@ -81,6 +84,9 @@ public:
     /// 由 Session 在串流窗口就绪后调用，记录窗口的真实桌面矩形
     void setStreamGeometry(int x, int y, int width, int height);
 
+    /// 由 Session 在窗口最小化 / 还原时调用，控制横条是否跟随显示
+    void setStreamVisible(bool visible);
+
     /// 调节横条整体大小（direction > 0 放大，< 0 缩小），供快捷键与鼠标手柄调用
     Q_INVOKABLE void adjustScale(int direction);
     /// 直接设置缩放比例（鼠标拖动手柄时用）
@@ -99,6 +105,7 @@ signals:
     void uiScaleChanged();
     void barEnabledChanged();
     void barOpacityChanged();
+    void streamVisibleChanged();
 
 private slots:
     // 运行在主线程
@@ -132,6 +139,8 @@ private:
     double m_RenderTimeMs = 0.0;
     double m_HostProcessingLatencyMs = 0.0;
     bool m_Active = false;
+    // 默认可见；串流窗口最小化时由 Session 置 false
+    bool m_StreamVisible = true;
 
     int m_StreamX = 0;
     int m_StreamY = 0;

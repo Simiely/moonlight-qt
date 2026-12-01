@@ -82,6 +82,7 @@ void ConnectionQuality::setActive(bool active)
                 // barEnabled 复位为 true（fail-safe）：下次串流开始由 QML 按设置覆盖；
                 // 即使那个信号没触发，横条也会按默认开启显示，而不是永远不出现。
                 m_BarEnabled = true;
+                m_StreamVisible = true;
                 m_Width = 0;
                 m_Height = 0;
                 m_Fps = 0.0;
@@ -122,7 +123,17 @@ void ConnectionQuality::setBarVisible(bool visible)
 
 void ConnectionQuality::adjustScale(int direction)
 {
-    setScale(m_UiScale + (direction > 0 ? 0.1 : -0.1));
+    // 关键：在队列里读取并计算 m_UiScale。
+    // 快捷键在会话线程触发，若在调用点读取 m_UiScale，读到的是主线程的旧值，
+    // 连续按 ] 会全部算出同一个 next，只有第一次生效。
+    QMetaObject::invokeMethod(this, [this, direction]() {
+        // 限制在 0.6x ~ 1.6x，避免调得过小看不清或过大挡住画面
+        double next = qBound(0.6, m_UiScale + (direction > 0 ? 0.1 : -0.1), 1.6);
+        if (!qFuzzyCompare(m_UiScale, next)) {
+            m_UiScale = next;
+            emit uiScaleChanged();
+        }
+    }, Qt::QueuedConnection);
 }
 
 void ConnectionQuality::setScale(double scale)
@@ -145,6 +156,17 @@ void ConnectionQuality::adjustOpacity(int direction)
         if (!qFuzzyCompare(m_BarOpacity, next)) {
             m_BarOpacity = next;
             emit barOpacityChanged();
+        }
+    }, Qt::QueuedConnection);
+}
+
+void ConnectionQuality::setStreamVisible(bool visible)
+{
+    // 由会话线程在窗口最小化 / 还原时调用，切回主线程更新
+    QMetaObject::invokeMethod(this, [this, visible]() {
+        if (m_StreamVisible != visible) {
+            m_StreamVisible = visible;
+            emit streamVisibleChanged();
         }
     }, Qt::QueuedConnection);
 }
